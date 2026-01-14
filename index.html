@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Laporan OPR - SK Sungai Anib III</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root { --primary-color: #2c3e50; --secondary-color: #34495e; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #eef2f3; margin: 0; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        
+        .app-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--primary-color); padding-bottom: 15px; margin-bottom: 25px; }
+        .logo-box img { height: 70px; width: auto; }
+        .title-section { text-align: center; flex-grow: 1; }
+        .title-section h2 { margin: 0; color: var(--primary-color); font-size: 20px; text-transform: uppercase; letter-spacing: 1px; }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .full-width { grid-column: span 2; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-weight: 600; margin-bottom: 5px; color: #444; font-size: 14px; }
+        input, textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; box-sizing: border-box; }
+        
+        #signature-pad { border: 2px dashed #ccc; background: #fafafa; cursor: crosshair; border-radius: 6px; width: 100%; max-width: 400px; touch-action: none; }
+        .sig-container { text-align: center; margin-top: 10px; }
+
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-jana { background: linear-gradient(135deg, #27ae60, #2ecc71); color: white; padding: 18px; border: none; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: bold; flex: 2; }
+        .btn-reset { background: #e74c3c; color: white; padding: 18px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; flex: 1; }
+
+        #pdf-content { display: none; padding: 30px; color: black; background: white; }
+        .report-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .report-table th, .report-table td { border: 1px solid black; padding: 8px 12px; font-size: 11pt; line-height: 1.4; }
+        .header-bg { background-color: #f0f0f0; width: 25%; font-weight: bold; text-transform: uppercase; font-size: 10pt; }
+        
+        .image-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
+        .image-box { border: 1px solid #000; height: 160px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .image-box img { width: 100%; height: 100%; object-fit: cover; }
+
+        .footer-sign { margin-top: 30px; display: flex; justify-content: space-between; }
+        .sign-box { width: 45%; text-align: center; }
+        .sign-line { margin-top: 60px; border-top: 1px solid black; padding-top: 5px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app-form">
+    <div class="app-header">
+        <div class="logo-box"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Logo_SK_Sungai_Anib_III.png/200px-Logo_SK_Sungai_Anib_III.png" alt="SKSA3"></div>
+        <div class="title-section"><h2>LAPORAN OPR SK SUNGAI ANIB III</h2></div>
+        <div class="logo-box"><img src="https://upload.wikimedia.org/wikipedia/ms/3/30/Logo_TS25.png" alt="TS25"></div>
+    </div>
+
+    <div class="form-grid">
+        <div class="input-group full-width"><label>Nama Program</label><input type="text" id="nama_program" class="save-draft"></div>
+        <div class="input-group"><label>Anjuran</label><input type="text" id="anjuran" class="save-draft"></div>
+        <div class="input-group"><label>Tarikh</label><input type="date" id="tarikh" class="save-draft"></div>
+
+A.Shaf, [1/14/2026 5:32 PM]
+<div class="input-group"><label>Masa</label><input type="text" id="masa" class="save-draft"></div>
+        <div class="input-group"><label>Tempat</label><input type="text" id="tempat" class="save-draft"></div>
+        <div class="input-group full-width"><label>Sasaran</label><input type="text" id="sasaran" class="save-draft"></div>
+        <div class="input-group full-width"><label>Objektif</label><textarea id="objektif" class="save-draft"></textarea></div>
+        <div class="input-group full-width"><label>Aktiviti</label><textarea id="aktiviti" class="save-draft"></textarea></div>
+        <div class="input-group"><label>Kekuatan</label><textarea id="kekuatan" class="save-draft"></textarea></div>
+        <div class="input-group"><label>Kelemahan</label><textarea id="kelemahan" class="save-draft"></textarea></div>
+        <div class="input-group"><label>Nama Pelapor</label><input type="text" id="nama_pelapor" class="save-draft"></div>
+        <div class="input-group"><label>Jawatan</label><input type="text" id="jawatan" class="save-draft"></div>
+        
+        <div class="input-group full-width">
+            <label>Muat Naik Gambar (Maksimum 6)</label>
+            <input type="file" id="gambar" accept="image/*" multiple onchange="handleImages(this)">
+            <small style="color: red;">* Gambar tidak disimpan dalam draf untuk menjaga prestasi.</small>
+        </div>
+
+        <div class="input-group full-width sig-container">
+            <label>Tandatangan Digital</label>
+            <canvas id="signature-pad" width="400" height="150"></canvas><br>
+            <button onclick="clearSig()" style="margin-top:5px; padding: 5px 10px;">Padam Tandatangan</button>
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <button class="btn-reset" onclick="resetForm()">PADAM DRAF</button>
+        <button class="btn-jana" onclick="generatePDF()">JANA LAPORAN PDF</button>
+    </div>
+</div>
+
+<div id="pdf-content">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid black; padding-bottom: 10px;">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Logo_SK_Sungai_Anib_III.png/200px-Logo_SK_Sungai_Anib_III.png" style="height: 60px;">
+        <div style="text-align: center;">
+            <h4 style="margin: 0;">LAPORAN ONE PAGE REPORT (OPR)</h4>
+            <h3 style="margin: 5px 0;">SK SUNGAI ANIB III, SANDAKAN</h3>
+        </div>
+        <img src="https://upload.wikimedia.org/wikipedia/ms/3/30/Logo_TS25.png" style="height: 60px;">
+    </div>
+
+    <table class="report-table">
+        <tr><td class="header-bg">PROGRAM</td><td id="res_nama_program" style="font-weight: bold;"></td></tr>
+        <tr><td class="header-bg">ANJURAN</td><td id="res_anjuran"></td></tr>
+        <tr><td class="header-bg">TARIKH / MASA</td><td><span id="res_tarikh"></span> | <span id="res_masa"></span></td></tr>
+        <tr><td class="header-bg">TEMPAT</td><td id="res_tempat"></td></tr>
+        <tr><td class="header-bg">SASARAN</td><td id="res_sasaran"></td></tr>
+        <tr><td class="header-bg">OBJEKTIF</td><td id="res_objektif"></td></tr>
+        <tr><td class="header-bg">RINGKASAN AKTIVITI</td><td id="res_aktiviti"></td></tr>
+        <tr><td class="header-bg">KEKUATAN</td><td id="res_kekuatan"></td></tr>
+        <tr><td class="header-bg">KELEMAHAN</td><td id="res_kelemahan"></td></tr>
+    </table>
+
+    <div class="image-grid" id="res_gambar_grid">
+        <div class="image-box"></div><div class="image-box"></div><div class="image-box"></div>
+        <div class="image-box"></div><div class="image-box"></div><div class="image-box"></div>
+    </div>
+
+    <div class="footer-sign">
+        <div class="sign-box">
+            <p>Disediakan oleh:</p>
+            <img id="res_sig" style="height: 60px; display: block; margin: 0 auto;">
+            <div class="sign-line"><span id="res_nama_pelapor"></span></div>
+            <div id="res_jawatan"></div>
+        </div>
+        <div class="sign-box">
+            <p>Disahkan oleh:</p>
+
+A.Shaf, [1/14/2026 5:32 PM]
+<div class="sign-line">GURU BESAR / PK</div>
+            <div>SK Sungai Anib III</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('signature-pad');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+    let uploadedImages = [];
+
+    // --- LOGIK SIMPAN DRAF AUTOMATIK ---
+    const inputFields = document.querySelectorAll('.save-draft');
+    
+    // Muat data draf semasa halaman dibuka
+    window.onload = () => {
+        inputFields.forEach(field => {
+            const savedValue = localStorage.getItem('opr_draf_' + field.id);
+            if (savedValue) field.value = savedValue;
+        });
+    };
+
+    // Simpan data setiap kali pengguna menaip
+    inputFields.forEach(field => {
+        field.addEventListener('input', () => {
+            localStorage.setItem('opr_draf_' + field.id, field.value);
+        });
+    });
+
+    function resetForm() {
+        if(confirm("Adakah anda pasti mahu memadam semua draf ini?")) {
+            inputFields.forEach(field => {
+                field.value = "";
+                localStorage.removeItem('opr_draf_' + field.id);
+            });
+            clearSig();
+            alert("Draf telah dipadam.");
+        }
+    }
+
+    // --- LOGIK TANDATANGAN (PC & TOUCH) ---
+    function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function startDrawing(e) {
+        drawing = true;
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+        if(e.touches) e.preventDefault();
+    }
+
+    function draw(e) {
+        if (!drawing) return;
+        const pos = getPos(e);
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = 'black';
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+        if(e.touches) e.preventDefault();
+    }
+
+    canvas.addEventListener('mousedown', startDrawing);
+    canvas.addEventListener('mousemove', draw);
+    window.addEventListener('mouseup', () => drawing = false);
+    canvas.addEventListener('touchstart', startDrawing);
+    canvas.addEventListener('touchmove', draw);
+    canvas.addEventListener('touchend', () => drawing = false);
+
+    function clearSig() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+
+    // --- LOGIK GAMBAR ---
+    async function handleImages(input) {
+        uploadedImages = [];
+        const files = Array.from(input.files).slice(0, 6);
+        for (const file of files) {
+            const base64 = await new Promise(r => {
+                const reader = new FileReader();
+                reader.onload = (e) => r(e.target.result);
+                reader.readAsDataURL(file);
+            });
+            uploadedImages.push(base64);
+        }
+    }
+
+    // --- JANA PDF ---
+    function generatePDF() {
+        const fields = ['nama_program', 'anjuran', 'tarikh', 'masa', 'tempat', 'sasaran', 'objektif', 'aktiviti', 'kekuatan', 'kelemahan', 'nama_pelapor', 'jawatan'];
+        
+        fields.forEach(f => {
+            const val = document.getElementById(f).value;
+            const resEl = document.getElementById('res_' + f);
+            if(resEl) resEl.innerText = val;
+        });
+
+        document.getElementById('res_sig').src = canvas.toDataURL();
+
+        const gridCells = document.querySelectorAll('#res_gambar_grid .image-box');
+        gridCells.forEach(cell => cell.innerHTML = "");
+        uploadedImages.forEach((src, i) => {
+            if(i < 6) gridCells[i].innerHTML = <img src="${src}">;
+        });
+
+        const element = document.getElementById('pdf-content');
+        element.style.display = 'block';
+        
+        const progName = document.getElementById('nama_program').value || 'Laporan';
+        
+        html2pdf().set({
+            margin: 0.3,
+            filename: OPR_SKSA3_${progName}.pdf,
+            image: { type: 'jpeg', quality: 0.98 },
+
+A.Shaf, [1/14/2026 5:32 PM]
+html2canvas: { scale: 2 },
+            jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+        }).from(element).save().then(() => {
+            element.style.display = 'none';
+        });
+    }
+</script>
+</body>
+</html>
